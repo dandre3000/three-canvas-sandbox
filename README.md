@@ -1,0 +1,74 @@
+# @dandre3000/three-canvas-sandbox
+
+Three.js OffscreenCanvas renderer in a worker sandbox.
+
+## Install
+
+npm i @dandre3000/three-canvas-sandbox
+
+## Usage
+
+```js
+import { ThreeCanvasSandbox } from '@dandre3000/three-canvas-sandbox'
+
+const canvasSandbox = new ThreeCanvasSandbox
+document.body.appendChild(canvasSandbox.canvasContainer)
+
+export const createScene = () => {
+    /** @type {import("@dandre3000/three-canvas-sandbox").ThreeCanvasSandboxContext} */
+    const { renderer, three } = (globalThis)
+    const { x, y } = renderer.getSize(new three.Vector2)
+    const scene = new three.Scene()
+    const camera = new three.PerspectiveCamera(75, x / y, 0.1, 1000)
+    const geometry = new three.BoxGeometry(1, 1, 1)
+    const material = new three.MeshBasicMaterial({ color: 0x00ff00 })
+    const cube = new three.Mesh(geometry, material)
+
+    scene.add(cube)
+    camera.position.z = 5
+
+    renderer.setAnimationLoop(time => {
+        cube.rotation.x = time / 2000
+        cube.rotation.y = time / 1000
+
+        renderer.render(scene, camera)
+    })
+}
+
+canvasSandbox.setRemoteFunction('demo', createScene)
+canvasSandbox.callRemoteFunction('demo')
+```
+## Exports
+
+<h4>type ThreeCanvasSandboxContext = RestrictedGlobalProxy & {
+    </br>&emsp;global: ThreeCanvasSandboxContext
+    </br>&emsp;globalThis: ThreeCanvasSandboxContext
+    </br>&emsp;renderer: Omit&lt;three.WebGLRenderer, 'dispose' | 'domElement' | 'setSize'&gt;
+    </br>&emsp;three: Omit&lt;typeof three, 'Audio' | 'AudioAnalyser' | 'AudioContext' | 'AudioListener' | 'AudioLoader' | 'PositionalAudio'
+    </br>&emsp;| 'WebGLRenderer'&gt;
+</br>}</h4>
+
+### Class ThreeCanvasSandbox
+
+#### canvasContainer: HTMLDivElement
+
+#### minCanvasWidth: number
+
+#### minCanvasHeight: number
+
+#### resolutionX: number
+
+#### resolutionY: number
+
+#### setLocalFunction (id: string, fn: Function | null): void
+Create sandboxed function on the main thread or remove it if fn is null.
+
+#### setRemoteFunction (id: string, fn: Function | null): Promise&lt;void&gt;
+Create a sandboxed function on the canvas thread or remove it if fn is null.
+
+#### callRemoteFunction (id: string): Promise&lt;void&gt;
+Call a sandboxed function on the canvas thread.
+
+## License
+
+[MIT](https://github.com/dandre3000/three-canvas-sandbox/blob/main/LICENSE)
