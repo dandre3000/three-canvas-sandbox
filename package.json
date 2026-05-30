@@ -41,7 +41,8 @@
     "types": "tsc --project tsconfig.build.json",
     "transpile-index": "bun build ./src/index.ts --external @dandre3000/environment --external @dandre3000/sandbox --outdir ./build --minify-whitespace --minify-syntax",
     "transpile-worker": "bun build ./src/worker.ts --external @dandre3000/sandbox --external three --outdir ./build --minify-whitespace --minify-syntax",
-    "build": "bun run types && bun pre-transpile.js && bun run transpile-index && bun run transpile-worker && bun post-transpile.js"
+    "build": "bun run types && bun pre-transpile.js && bun run transpile-index && bun run transpile-worker && bun post-transpile.js",
+    "prepack": "bun run build"
   },
   "type": "module"
 }
