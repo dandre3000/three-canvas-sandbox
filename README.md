@@ -14,8 +14,8 @@ import { ThreeCanvasSandbox } from '@dandre3000/three-canvas-sandbox'
 const canvasSandbox = new ThreeCanvasSandbox
 document.body.appendChild(canvasSandbox.canvasContainer)
 
-export const createScene = () => {
-    /** @type {import("@dandre3000/three-canvas-sandbox").ThreeCanvasSandboxContext} */
+const createScene = () => {
+    /** @type {import('@dandre3000/three-canvas-sandbox').ThreeCanvasSandboxContext} */
     const { renderer, three } = (globalThis)
     const { x, y } = renderer.getSize(new three.Vector2)
     const scene = new three.Scene()
@@ -23,20 +23,42 @@ export const createScene = () => {
     const geometry = new three.BoxGeometry(1, 1, 1)
     const material = new three.MeshBasicMaterial({ color: 0x00ff00 })
     const cube = new three.Mesh(geometry, material)
-
     scene.add(cube)
+
     camera.position.z = 5
 
-    renderer.setAnimationLoop(time => {
+    const animate = time => {
+        const { width, height } = renderer.domElement
+
+        renderer.setViewport(0, 0, width, height)
+        camera.aspect = width / height
+        camera.updateProjectionMatrix()
         cube.rotation.x = time / 2000
         cube.rotation.y = time / 1000
 
         renderer.render(scene, camera)
-    })
+    }
+
+    renderer.setAnimationLoop(animate)
+}
+
+const getRendererFPS = () => {
+    /** @type {import("@dandre3000/three-canvas-sandbox").ThreeCanvasSandboxContext} */
+    const { getFPS } = (globalThis)
+
+    return getFPS()
 }
 
 canvasSandbox.setRemoteFunction('demo', createScene)
+canvasSandbox.setRemoteFunction('getFPS', getRendererFPS)
 canvasSandbox.callRemoteFunction('demo')
+
+const fpsDisplay = document.createElement('p')
+document.body.appendChild(fpsDisplay)
+
+setInterval(async () => {
+    fpsDisplay.innerText = await canvasSandbox.callRemoteFunction('getFPS')
+}, 1000)
 ```
 ## Exports
 
