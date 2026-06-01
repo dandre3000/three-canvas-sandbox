@@ -1,6 +1,6 @@
 {
   "name": "@dandre3000/three-canvas-sandbox",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "author": {
     "name": "DeAundre Payne",
@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dandre3000/sandbox.git"
+    "url": "git+https://github.com/dandre3000/three-canvas-sandbox.git"
   },
   "description": "Three.js OffscreenCanvas renderer in a worker sandbox.",
   "keywords": [

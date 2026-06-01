@@ -43,22 +43,22 @@ canvasSandbox.callRemoteFunction('demo')
 <h4>type ThreeCanvasSandboxContext = RestrictedGlobalProxy & {
     </br>&emsp;global: ThreeCanvasSandboxContext
     </br>&emsp;globalThis: ThreeCanvasSandboxContext
+    </br>&emsp;getFPS: () => number
     </br>&emsp;renderer: Omit&lt;three.WebGLRenderer, 'dispose' | 'domElement' | 'setSize'&gt;
     </br>&emsp;three: Omit&lt;typeof three, 'Audio' | 'AudioAnalyser' | 'AudioContext' | 'AudioListener' | 'AudioLoader' | 'PositionalAudio'
     </br>&emsp;| 'WebGLRenderer'&gt;
 </br>}</h4>
 
-### Class ThreeCanvasSandbox
+### Class ThreeCanvasSandbox extends import('@dandre3000/sandbox').SandboxPort
 
 #### canvasContainer: HTMLDivElement
 
-#### minCanvasWidth: number
+#### minCanvasWidth: string
 
-#### minCanvasHeight: number
+#### minCanvasHeight: string
 
-#### resolutionX: number
-
-#### resolutionY: number
+#### getCanvasWidth (): string
+#### getCanvasHeight (): string
 
 #### setLocalFunction (id: string, fn: Function | null): void
 Create sandboxed function on the main thread or remove it if fn is null.

@@ -6,11 +6,13 @@ import ThreeCanvasSandboxHTML from './canvasContainer.html?raw' with { type: 'te
 export type ThreeCanvasSandboxContext = RestrictedGlobalProxy & {
     global: ThreeCanvasSandboxContext
     globalThis: ThreeCanvasSandboxContext
+    getFPS: () => number
     renderer: Omit<three.WebGLRenderer,
         'dispose'
         | 'domElement'
-        | 'setSize'
-    >
+    > & {
+        domElement: OffscreenCanvas
+    }
     three: Omit<typeof three,
         'Audio'
         | 'AudioAnalyser'
@@ -24,30 +26,28 @@ export type ThreeCanvasSandboxContext = RestrictedGlobalProxy & {
 
 if (!isMainThread) throw new Error('This module only works in the main thread.')
 
+const resolutionX = 320
+const resolutionY = 180
 const workerURL = new URL('./worker.ts', import.meta.url)
 const registry = new FinalizationRegistry((worker: Worker) => worker.terminate())
 
 /** Three.js OffscreenCanvas renderer in a worker sandbox. */
 export class ThreeCanvasSandbox extends SandboxPort {
-    #minCanvasWidth = 160
-    #minCanvasHeight = 90
     #canvas: HTMLCanvasElement
-    #worker: Worker
     canvasContainer: HTMLDivElement
 
     constructor () {
         const worker = new Worker(workerURL, { type: 'module' })
 
         super(worker)
-        this.#worker = worker
 
         this.canvasContainer = document.createElement('div')
         const root = this.canvasContainer.attachShadow({ mode: 'closed' })
         root.innerHTML = `${ThreeCanvasSandboxHTML}`
 
         this.#canvas = root.querySelector('canvas') as HTMLCanvasElement
-        this.#canvas.width = 320
-        this.#canvas.height = 180
+        this.#canvas.width = resolutionX
+        this.#canvas.height = resolutionY
 
         const offscreenCanvas = this.#canvas.transferControlToOffscreen()
         worker.postMessage(offscreenCanvas, [offscreenCanvas])
@@ -55,25 +55,17 @@ export class ThreeCanvasSandbox extends SandboxPort {
         registry.register(this.canvasContainer, worker)
     }
 
-    get minCanvasWidth () { return this.#minCanvasWidth }
+    get minCanvasWidth () { return this.#canvas.style.minWidth }
     set minCanvasWidth (width) {
-        this.#minCanvasWidth = width
-        this.#canvas.style.minWidth = `${width}px`
+        this.#canvas.style.minWidth = `${String(width)}px`
     }
 
-    get minCanvasHeight () { return this.#minCanvasHeight }
+    get minCanvasHeight () { return this.#canvas.style.minHeight }
     set minCanvasHeight (height) {
-        this.#minCanvasHeight = height
-        this.#canvas.style.minHeight = `${height}px`
+        this.#canvas.style.minHeight = `${String(height)}px`
     }
 
-    get resolutionX () { return this.#canvas.width }
-    set resolutionX (width) {
-        this.#worker.postMessage({ width })
-    }
+    getCanvasWidth () { return this.#canvas.style.width }
 
-    get resolutionY () { return this.#canvas.height }
-    set resolutionY (height) {
-        this.#worker.postMessage({ height })
-    }
+    getCanvasHeight () { return this.#canvas.style.height }
 }
